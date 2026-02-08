@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VIP İzleme Paneli</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e0e0ff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 30px 24px;
+      background: rgba(15, 15, 45, 0.65);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 1px solid rgba(100, 100, 255, 0.18);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .header { text-align: center; margin-bottom: 32px; }
+    .header h1 {
+      font-size: 2.1rem;
+      background: linear-gradient(90deg, #a78bfa, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+    }
+    .header p { color: #a0a0ff; font-size: 1.05rem; line-height: 1.5; }
+    .form-group { margin-bottom: 24px; }
+    label { display: block; margin-bottom: 8px; color: #c4c4ff; font-weight: 500; }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid rgba(120,120,255,0.3);
+      border-radius: 12px;
+      background: rgba(30,30,60,0.5);
+      color: white;
+      font-size: 1.05rem;
+      transition: all 0.25s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.25);
+    }
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 12px;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(124,58,237,0.4);
+    }
+    .qr-container { display: none; text-align: center; margin: 40px 0 30px; }
+    .qr-box {
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transition: all 0.6s ease;
+    }
+    .qr-box.expanded {
+      width: 340px;
+      height: 180px;
+      padding: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30,30,60,0.7);
+      border: 2px dashed #a78bfa55;
+    }
+    #qr-code { width: 100%; height: 100%; object-fit: contain; }
+    .device-section { display: none; margin: 30px 0; text-align: center; }
+    .device-name {
+      font-size: 1.4rem;
+      color: #c084fc;
+      margin-bottom: 12px;
+      cursor: pointer;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(160,100,255,0.08);
+      transition: all 0.3s;
+    }
+    .device-name:hover {
+      background: rgba(160,100,255,0.18);
+      transform: scale(1.03);
+    }
+    .info-text {
+      margin-top: 40px;
+      padding: 16px;
+      background: rgba(120,120,255,0.08);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #d0d0ff;
+    }
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(30,30,60,0.7);
+      color: #a0a0ff;
+      border: 1px solid #a78bfa40;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      transition: all 0.3s;
+      z-index: 100;
+    }
+    .back-btn:hover {
+      background: rgba(60,60,100,0.9);
+      color: white;
+      transform: scale(1.1);
+    }
+    @media (max-width: 500px) {
+      .container { margin: 20px; padding: 24px 18px; }
+      .qr-box { width: 220px; height: 220px; }
+      .qr-box.expanded { width: 280px; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="back-btn" onclick="showLogin()" title="Geri"><i class="fas fa-arrow-left"></i></div>
+
+<div class="container" id="loginScreen">
+  <div class="header">
+    <h1>VIP İzleme Paneli</h1>
+    <p>Bu site <strong>MEHMET DEMİREL</strong> tarafından yapılmış olup<br>sadece <strong>VIP</strong> kişilere sunulmaktadır.</p>
+    <p style="margin-top:16px;">VIP key almak için <strong>@QRyetkili</strong> Telegram hesabına yazabilirsiniz.</p>
+  </div>
+
+  <div class="form-group">
+    <label>Kullanıcı Adı</label>
+    <input type="text" id="username" placeholder="kullanıcı adınız...">
+  </div>
+
+  <div class="form-group">
+    <label>Şifre</label>
+    <input type="password" id="password" placeholder="••••••••">
+  </div>
+
+  <button class="btn" onclick="startQRPhase()">GİRİŞ YAP</button>
+</div>
+
+<div class="container" id="qrScreen" style="display:none;">
+  <div class="qr-container" id="qrContainer">
+    <div class="qr-box" id="qrBox">
+      <img id="qr-code" src="" alt="QR Kod"/>
+    </div>
+  </div>
+
+  <div class="device-section" id="deviceSection">
+    <div class="device-name" id="deviceName" onclick="promptDeviceName()">Cihaz Adı: <span id="currentName">Henüz belirlenmedi</span></div>
+    <div style="margin-top:16px; color:#a0a0ff; font-size:0.95rem;">
+      IP: <span id="fakeIP">192.168.1.47</span>
+    </div>
+  </div>
+
+  <div class="info-text">
+    Lütfen izlemek istediğiniz kişinin cihazına <strong>QR kodu okutun</strong>.
+  </div>
+</div>
+
+<script>
+const FAKE_QR = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=VIP-IZLEME-2025-XXXX-YYYY-ZZZZ";
+let deviceName = "Henüz belirlenmedi";
+
+function startQRPhase() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("qrScreen").style.display = "block";
+  document.getElementById("qr-code").src = FAKE_QR;
+  document.getElementById("qrContainer").style.display = "block";
+
+  setTimeout(() => {
+    document.getElementById("qrContainer").style.display = "none";
+    document.getElementById("qrBox").classList.add("expanded");
+    document.getElementById("deviceSection").style.display = "block";
+  }, 5000);
+}
+
+function promptDeviceName() {
+  const newName = prompt("Cihaz için görünmesini istediğiniz ismi yazın:", deviceName);
+  if (newName && newName.trim()) {
+    deviceName = newName.trim();
+    document.getElementById("currentName").textContent = deviceName;
+  }
+}
+
+function showLogin() {
+  document.getElementById("qrScreen").style.display = "none";
+  document.getElementById("loginScreen").style.display = "block";
+}
+</script>
+
+</body>
+</html>
